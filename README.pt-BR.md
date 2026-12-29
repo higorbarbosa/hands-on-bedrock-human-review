@@ -60,6 +60,8 @@ O CloudFormation cria nove recursos na mesma stack. Na aba **Resources**, procur
 | WorkflowRole | Papel do AWS IAM | Permite ao Step Functions invocar a função `reviewdesk-worker`. |
 | WorkerLogs, ReviewerLogs | Dois grupos do Amazon CloudWatch Logs | Guardam os logs de cada função por um dia. |
 
+**E o Step Functions?** Você vai criar a máquina de estados `ReviewDesk215` pelo console do AWS Step Functions. A stack já deixa pronto o papel IAM `WorkflowRole`, que dá à máquina de estados permissão para chamar a função Lambda `reviewdesk-worker`.
+
 ## Passo a passo
 
 ### 1. Crie a stack
