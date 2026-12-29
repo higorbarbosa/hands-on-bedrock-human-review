@@ -1,0 +1,46 @@
+{
+  "executions": [
+    {
+      "id": "REF-1041",
+      "cents": 2900,
+      "verified": true,
+      "reason": "The mug arrived cracked. Receipt and photo verified."
+    },
+    {
+      "id": "REF-1042",
+      "cents": 34990,
+      "verified": true,
+      "reason": "Laptop screen broke in transit. Photos and invoice match."
+    },
+    {
+      "id": "REF-1043",
+      "cents": 4500,
+      "verified": false,
+      "reason": "Headphones stopped working. No receipt provided."
+    },
+    {
+      "id": "REF-1044",
+      "cents": 12900,
+      "verified": true,
+      "reason": "Chair arrived with a broken leg."
+    }
+  ],
+  "reviewer": [
+    {
+      "id": "REF-1042"
+    },
+    {
+      "id": "REF-1042",
+      "action": "APPROVED",
+      "comment": "Invoice and damage photos match."
+    },
+    {
+      "id": "REF-1043"
+    },
+    {
+      "id": "REF-1043",
+      "action": "REJECTED",
+      "comment": "Missing receipt. Please resubmit with proof of purchase."
+    }
+  ]
+}
