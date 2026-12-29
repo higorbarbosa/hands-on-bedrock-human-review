@@ -16,6 +16,8 @@ A loja libera automaticamente até US$ 100, inclusive, quando os comprovantes j�
 
 ## Arquitetura | Da solicitação à decisão
 
+O ReviewDesk usa duas **funções do AWS Lambda**. O Step Functions chama a `reviewdesk-worker` para processar o pedido. Você usa a `reviewdesk-reviewer` para consultar o pedido e enviar sua decisão.
+
 ![Integrações entre os serviços do ReviewDesk](architecture/1-pt.png)
 
 1. Você inicia um fluxo Standard. O **Step Functions** chama a função worker nas etapas de processamento.
@@ -46,17 +48,17 @@ Reserve de 45 a 75 minutos. Para quatro pedidos curtos em us-east-1, estime meno
 
 ## O que o CloudFormation vai criar?
 
-Uma stack agrupa recursos que você pode excluir de uma só vez. Serão nove linhas. Comece pelas duas funções. Uma tem permissão para alterar o registro e a outra pode devolver a decisão à execução que está esperando.
+O CloudFormation cria nove recursos na mesma stack. Na aba **Resources**, procure `Worker` e `Reviewer` na coluna **Logical ID**. Clique no **Physical ID** de cada um para abrir a função correspondente no console do Lambda.
 
-| Identificadores | Para que servem |
-|---|---|
-| Worker | A [reviewdesk-worker](code/worker.py) resume o relato, encaminha o pedido e registra a decisão. |
-| Reviewer | A [reviewdesk-reviewer](code/reviewer.py) exibe o pedido e devolve sua decisão ao fluxo. |
-| Cases | Tabela do DynamoDB sob demanda com chave de partição `id` do tipo String. |
-| Alerts | Tópico Standard do SNS que avisa sobre pedidos pendentes. |
-| WorkerRole, ReviewerRole | Papéis IAM que separam as permissões das duas funções. |
-| WorkflowRole | Permite ao Step Functions invocar a worker. |
-| WorkerLogs, ReviewerLogs | Grupos do CloudWatch Logs com retenção de um dia. |
+| ID lógico | Tipo de recurso | Como o ReviewDesk usa esse recurso |
+|---|---|---|
+| Worker | Função do AWS Lambda | A [reviewdesk-worker](code/worker.py) pede ao Bedrock um resumo, encaminha o pedido para análise quando necessário e grava a decisão no DynamoDB. |
+| Reviewer | Função do AWS Lambda | Na aba **Test** da [reviewdesk-reviewer](code/reviewer.py), você consulta o pedido e envia a aprovação ou a recusa ao Step Functions. |
+| Cases | Tabela do Amazon DynamoDB | Armazena cada pedido e seu estado. Usa a chave de partição `id` do tipo String e capacidade sob demanda. |
+| Alerts | Tópico Standard do Amazon SNS | Avisa os assinantes quando um pedido precisa de análise. |
+| WorkerRole, ReviewerRole | Dois papéis do AWS IAM | Definem as permissões de cada função Lambda separadamente. |
+| WorkflowRole | Papel do AWS IAM | Permite ao Step Functions invocar a função `reviewdesk-worker`. |
+| WorkerLogs, ReviewerLogs | Dois grupos do Amazon CloudWatch Logs | Guardam os logs de cada função por um dia. |
 
 ## Passo a passo
 

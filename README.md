@@ -16,6 +16,8 @@ The store automatically accepts verified claims up to and including $100. You re
 
 ## Architecture | From request to decision
 
+ReviewDesk uses two **AWS Lambda functions**. Step Functions invokes `reviewdesk-worker` to process the request. You invoke `reviewdesk-reviewer` to look up the case and submit your decision.
+
 ![ReviewDesk service integrations](architecture/1-en.png)
 
 1. You start a Standard workflow. **Step Functions** invokes the worker for each processing task.
@@ -46,17 +48,17 @@ Allow 45–75 minutes. For four short cases in us-east-1, budget under US$1 befo
 
 ## What will CloudFormation create?
 
-A stack groups resources so you can remove them together. You’ll see nine rows. Start with the two functions. One can change a record, while the other can return a decision to a waiting execution.
+CloudFormation creates nine resources in one stack. On the **Resources** tab, find `Worker` and `Reviewer` in the **Logical ID** column. Choose each **Physical ID** to open the corresponding function in the Lambda console.
 
-| Logical IDs | Purpose |
-|---|---|
-| Worker | [reviewdesk-worker](code/worker.py) summarizes, queues and records requests. |
-| Reviewer | [reviewdesk-reviewer](code/reviewer.py) displays the case and returns your decision. |
-| Cases | On-demand DynamoDB table keyed by the string `id`. |
-| Alerts | Standard SNS topic for review notifications. |
-| WorkerRole, ReviewerRole | Separate IAM permissions for each function. |
-| WorkflowRole | Lets Step Functions invoke the worker. |
-| WorkerLogs, ReviewerLogs | CloudWatch log groups with one-day retention. |
+| Logical ID | Resource type | How ReviewDesk uses it |
+|---|---|---|
+| Worker | AWS Lambda function | [reviewdesk-worker](code/worker.py) asks Bedrock for a summary, routes requests for review when needed and records the decision in DynamoDB. |
+| Reviewer | AWS Lambda function | On the **Test** tab of [reviewdesk-reviewer](code/reviewer.py), you look up the case and submit your approval or rejection to Step Functions. |
+| Cases | Amazon DynamoDB table | Stores each request and its status using the string partition key `id` and on-demand capacity. |
+| Alerts | Amazon SNS standard topic | Notifies subscribers when a request needs review. |
+| WorkerRole, ReviewerRole | Two AWS IAM roles | Define permissions separately for each Lambda function. |
+| WorkflowRole | AWS IAM role | Allows Step Functions to invoke `reviewdesk-worker`. |
+| WorkerLogs, ReviewerLogs | Two Amazon CloudWatch Logs groups | Retain each function’s logs for one day. |
 
 ## Walkthrough
 
